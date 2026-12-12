@@ -19,7 +19,7 @@ reading progress.
 
 ### 1. Bible Reading
 - Search for Bible passages.
-- Read Scripture using the YouVersion Bible API.
+- Read Scripture in the New International Version (NIV) using the YouVersion Bible API.
 - Bookmark passages to read again later.
 - Delete bookmarks when they're no longer needed.
 
@@ -88,8 +88,9 @@ One of the biggest things I learned was how to save and
 retrieve information using SQLite and display it on
 different pages.
 
-I also learned more about connecting an external API, how important and secret an API is
-and handling errors when something doesn't work.
+I also learned more about connecting an external API,
+why it's important to keep API keys private, and how
+to handle errors when something doesn't work.
 
 ## Future Improvements
 

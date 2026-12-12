@@ -49,7 +49,7 @@ def read():
         if reference is None:
             error = "Please enter a valid reference, such as John 3:16."
         else:
-            url = f"https://api.youversion.com/v1/bibles/3034/passages/{reference}"
+            url = f"https://api.youversion.com/v1/bibles/111/passages/{reference}"
 
             try:
                 response = requests.get(
