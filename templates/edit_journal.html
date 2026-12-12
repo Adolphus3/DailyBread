@@ -1,0 +1,44 @@
+
+
+{% extends "base.html" %}
+
+{% block title %}Edit Journal | Daily Bread{% endblock %}
+
+{% block content %}
+<h1>Edit Journal Entry</h1>
+
+<p>Update your prayer or personal reflection.</p>
+
+<div class="card p-4">
+    <form method="POST">
+
+        <label for="reference" class="form-label">
+            Bible Reference (Optional)
+        </label>
+        <input type="text"
+               id="reference"
+               name="reference"
+               class="form-control mb-3"
+               value="{{ entry['reference'] or '' }}">
+
+        <label for="reflection" class="form-label">
+            My Prayer or Reflection
+        </label>
+        <textarea id="reflection"
+                  name="reflection"
+                  class="form-control"
+                  rows="6"
+                  required>{{ entry['reflection'] }}</textarea>
+
+        <button type="submit" class="btn btn-primary mt-3">
+            Save Changes
+        </button>
+
+        <a href="{{ url_for('journal') }}"
+           class="btn btn-secondary mt-3">
+            Cancel
+        </a>
+
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+
+body {
+    background-color: #faf8f2;
+    color: #333333;
+    min-height: 100vh;
+}
+
+.navbar {
+    background-color: #425b47;
+}
+
+.navbar-brand {
+    font-size: 1.5rem;
+}
+
+h1, h2, h3 {
+    color: #425b47;
+}
+
+.card {
+    border: 1px solid #e7e1d5;
+    border-radius: 12px;
+}
+
+.btn-primary {
+    background-color: #425b47;
+    border-color: #425b47;
+}
+
+.btn-primary:hover {
+    background-color: #304534;
+    border-color: #304534;
+}
+
+footer {
+    color: #666666;
+}

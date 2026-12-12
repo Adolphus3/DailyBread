@@ -1,0 +1,88 @@
+
+
+{% extends "base.html" %}
+
+{% block title %}Read Scripture | Daily Bread{% endblock %}
+
+{% block content %}
+<h1>Read & Search Scripture</h1>
+
+<p>
+    Search for a Bible passage and spend time in God's Word.
+</p>
+
+<div class="card p-4">
+    <form method="GET">
+    <label for="passage" class="form-label">
+        Bible Reference
+    </label>
+    <input type="text" id="passage" name="passage"
+           class="form-control"
+           placeholder="Example: John 3:16">
+           <button type="submit" class="btn btn-primary mt-3">
+            Search Scripture
+        </button>
+   </form>
+   {% if error %}
+    <p class="text-danger mt-3">{{ error }}</p>
+{% endif %}
+
+{% if scripture %}
+    <div class="card p-4 mt-3">
+        <h3>{{ passage }}</h3>
+        <p>{{ scripture }}</p>
+        <form method="POST" action="{{ url_for('bookmark') }}">
+    <input type="hidden" name="reference" value="{{ passage }}">
+
+    <button type="submit" class="btn btn-success mt-3">
+        Bookmark Verse
+    </button>
+</form>
+<form method="POST" action="{{ url_for('mark_as_read') }}">
+    <input type="hidden" name="reference" value="{{ passage }}">
+
+    <button type="submit" class="btn btn-primary mt-3">
+        Mark as Read
+    </button>
+</form>
+    </div>
+{% endif %}
+
+ {% if passage %}
+    <p class="mt-3">You searched for: {{ passage }} </p>
+{% endif %}
+    <p class="text-muted mt-3 mb-0">
+        Bible search will be available after we connect the API.
+    </p>
+</div>
+
+<div class="card p-4 mt-4">
+    <h3>My Saved Scriptures</h3>
+
+    {% if bookmarks %}
+        <ul class="list-group">
+            {% for bookmark in bookmarks %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+    <div>
+        <a href="{{ url_for('read', passage=bookmark['reference']) }}">
+            {{ bookmark['reference'] }}
+        </a>
+        <small class="text-muted d-block">
+            Saved: {{ bookmark['date_saved'] }}
+        </small>
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('delete_bookmark', bookmark_id=bookmark['bookmark_id']) }}">
+        <button type="submit" class="btn btn-danger btn-sm">
+            Delete
+        </button>
+    </form>
+</li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>You haven't bookmarked any verses yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

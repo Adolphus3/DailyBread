@@ -1,0 +1,50 @@
+
+
+{% extends "base.html" %}
+
+{% block title %}Home | Daily Bread{% endblock %}
+
+{% block content %}
+<section class="text-center py-5">
+    <h1 class="display-4 fw-bold">Welcome to Daily Bread</h1>
+
+    <p class="lead mt-3">
+        Grow closer to our Lord and Savior Jesus Christ, one day at a time.
+    </p>
+
+    <p>
+        Begin your journey with Jesus through Scriptures,
+        prayer, and personal reflection.
+    </p>
+
+    <a href="{{ url_for('read') }}" class="btn btn-primary mt-3">
+        Start Reading
+    </a>
+</section>
+
+<div class="row g-4 mt-3">
+    <div class="col-md-4">
+        <div class="card h-100 p-3">
+            <h3>Read Scriptures</h3>
+            <p>Explore the Bible and save meaningful passages.</p>
+            <a href="{{ url_for('read') }}">Read the Bible</a>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100 p-3">
+            <h3>Prayer Journal</h3>
+            <p>Write prayers and reflect on God's Word.</p>
+            <a href="{{ url_for('journal') }}">Open Journal</a>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100 p-3">
+            <h3>Reading Progress</h3>
+            <p>Keep track of your Bible reading journey.</p>
+            <a href="{{ url_for('progress') }}">View Progress</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

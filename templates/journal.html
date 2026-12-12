@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}My Journal | Daily Bread{% endblock %}
+
+{% block content %}
+<h1>My Prayer & Reflection Journal</h1>
+
+<p>
+    Reflect on Scripture and write your personal prayers to God.
+</p>
+
+<div class="card p-4">
+    <form method="POST" action="{{ url_for('save_journal') }}">
+
+        <label for="reference" class="form-label">
+            Bible Reference (Optional)
+        </label>
+        <input type="text"
+               id="reference"
+               name="reference"
+               class="form-control mb-3"
+               placeholder="Example: John 3:16">
+
+        <label for="reflection" class="form-label">
+            My Prayer or Reflection
+        </label>
+        <textarea id="reflection"
+                  name="reflection"
+                  class="form-control"
+                  rows="6"
+                  required
+                  placeholder="Write your thoughts or prayers here..."></textarea>
+
+        <button type="submit" class="btn btn-primary mt-3">
+            Save Entry
+        </button>
+
+    </form>
+</div>
+<div class="card p-4 mt-4">
+    <h3>My Saved Journal Entries</h3>
+
+    {% if entries %}
+        {% for entry in entries %}
+            <div class="border-bottom py-3">
+                <p class="text-muted">
+                    {{ entry['date_created'] }}
+                </p>
+
+                {% if entry['reference'] %}
+                    <h5>{{ entry['reference'] }}</h5>
+                {% endif %}
+
+                <p>{{ entry['reflection'] }}</p>
+                    <a href="{{ url_for('edit_journal', entry_id=entry['entry_id']) }}"
+                        class="btn btn-warning btn-sm mb-2">
+                            Edit Entry
+                    </a>
+                <form method="POST"
+                action="{{ url_for('delete_journal', entry_id=entry['entry_id']) }}"
+                class="delete-form">
+
+                <button type="submit" class="btn btn-danger btn-sm">
+                    Delete Entry
+                </button>
+            </form>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>You haven't written any journal entries yet.</p>
+    {% endif %}
+</div>
+{% endblock %}
