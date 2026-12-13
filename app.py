@@ -21,6 +21,8 @@ app.secret_key = os.environ["SECRET_KEY"]
 csrf = CSRFProtect(app)
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = os.getenv("RENDER") == "true"
+
 DEMO_USER_ID = 1
 def get_current_user_id():
     return session.get("user_id")
