@@ -96,7 +96,11 @@ to handle errors when something doesn't work.
 
 In the future, I would like to add personal accounts,
 more Bible reading plans, and reminders to help people
-stay consistent and possibly creating an app. 
+stay consistent and possibly create an app. 
 
 For now, I focused on making sure the three main
 features worked properly.
+
+## Video Presentation
+
+[Watch my Daily Bread presentation]([https://owlssouthernct.sharepoint.com/sites/TMSCSC235/_layouts/15/stream.aspx?id=%2Fsites%2FTMSCSC235%2FShared%20Documents%2FCSC%20235%2FRecordings%2FMeeting%20in%20CSC%20235%2D20261213%5F164252%2DMeeting%20Recording%2Emp4&referrer=StreamWebApp%2EWeb&referrerScenario=AddressBarCopied%2Eview%2Eaa618f78%2Df501%2D4713%2Daddb%2De29255e7ba47&share=cQoiT7giJ7ZLR5KXBAm0hko7EgUBroolOKcI6A4rbWRGS%5Fqftg)
