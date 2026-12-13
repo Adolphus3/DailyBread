@@ -32,6 +32,7 @@
         <h3>{{ passage }}</h3>
         <p>{{ scripture }}</p>
         <form method="POST" action="{{ url_for('bookmark') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="reference" value="{{ passage }}">
 
     <button type="submit" class="btn btn-success mt-3">
@@ -39,6 +40,7 @@
     </button>
 </form>
 <form method="POST" action="{{ url_for('mark_as_read') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="reference" value="{{ passage }}">
 
     <button type="submit" class="btn btn-primary mt-3">
@@ -74,6 +76,7 @@
 
     <form method="POST"
           action="{{ url_for('delete_bookmark', bookmark_id=bookmark['bookmark_id']) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button type="submit" class="btn btn-danger btn-sm">
             Delete
         </button>

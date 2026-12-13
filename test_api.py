@@ -9,7 +9,7 @@ app_key = os.getenv("YVP_APP_KEY")
 headers = {
     "X-YVP-App-Key": app_key
 }
-url = "https://api.youversion.com/v1/bibles/3034/passages/JHN.3.16"
+url = "https://api.youversion.com/v1/bibles/111/passages/JHN.3.16"
 response = requests.get(url, headers=headers, timeout=15)
 
 print("Status Code:", response.status_code)

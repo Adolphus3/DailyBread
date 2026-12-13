@@ -11,3 +11,6 @@ __pycache__/
 
 # macOS files
 .DS_Store
+
+# Local database
+dailybread.db

@@ -1,7 +1,8 @@
-
-
+from werkzeug.security import generate_password_hash, check_password_hash
 from flask import Flask, render_template, request, redirect, url_for
-
+from flask import session
+from flask_wtf.csrf import CSRFProtect
+from database import create_tables, add_password_column
 import os
 import requests
 from dotenv import load_dotenv
@@ -13,7 +14,29 @@ headers = {
     "X-YVP-App-Key": app_key
 }
 app = Flask(__name__)
+create_tables()
+add_password_column()
+
+app.secret_key = os.environ["SECRET_KEY"]
+csrf = CSRFProtect(app)
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 DEMO_USER_ID = 1
+def get_current_user_id():
+    return session.get("user_id")
+
+PUBLIC_DEMO = True
+
+@app.before_request
+def protect_private_pages():
+    public_routes = {"home", "index", "read", "signup", "login", "static"}
+
+    if request.endpoint in public_routes:
+        return
+
+    if get_current_user_id() is None:
+        return redirect(url_for("login"))
+
 
 def convert_reference(references):
     # Convert references to the format expected by the API
@@ -74,7 +97,7 @@ def read():
         FROM Bookmarks
         WHERE user_id = ?
         ORDER BY bookmark_id DESC
-    """, (DEMO_USER_ID,)).fetchall()
+    """, (get_current_user_id(),)).fetchall()
 
     connection.close()
     return render_template(
@@ -100,10 +123,10 @@ def bookmark():
         WHERE user_id = ? AND LOWER(reference) = LOWER(?)
     )
 """, (
-    DEMO_USER_ID,
+    get_current_user_id(),
     reference,
     date.today().isoformat(),
-    DEMO_USER_ID,
+    get_current_user_id(),
     reference
 ))
 
@@ -119,7 +142,7 @@ def delete_bookmark(bookmark_id):
     connection.execute("""
         DELETE FROM Bookmarks
         WHERE bookmark_id = ? AND user_id = ?
-    """, (bookmark_id, DEMO_USER_ID))
+    """, (bookmark_id, get_current_user_id()))
 
     connection.commit()
     connection.close()
@@ -135,7 +158,7 @@ def journal():
         FROM JournalEntries
         WHERE user_id = ?
         ORDER BY entry_id DESC
-    """, (DEMO_USER_ID,)).fetchall()
+    """, (get_current_user_id(),)).fetchall()
 
     connection.close()
     return render_template("journal.html", entries=entries)
@@ -153,7 +176,7 @@ def save_journal():
             (user_id, reference, reflection, date_created)
             VALUES (?, ?, ?, ?)
         """, (
-            DEMO_USER_ID,
+            get_current_user_id(),
             reference if reference else None,
             reflection,
             date.today().isoformat()
@@ -171,7 +194,7 @@ def delete_journal(entry_id):
     connection.execute("""
         DELETE FROM JournalEntries
         WHERE entry_id = ? AND user_id = ?
-    """, (entry_id, DEMO_USER_ID))
+    """, (entry_id, get_current_user_id()))
 
     connection.commit()
     connection.close()
@@ -191,7 +214,7 @@ def edit_journal(entry_id):
                 UPDATE JournalEntries
                 SET reference = ?, reflection = ?
                 WHERE entry_id = ? AND user_id = ?
-            """, (reference or None, reflection, entry_id, DEMO_USER_ID))
+            """, (reference or None, reflection, entry_id, get_current_user_id()))
 
             connection.commit()
             connection.close()
@@ -201,7 +224,7 @@ def edit_journal(entry_id):
         SELECT entry_id, reference, reflection
         FROM JournalEntries
         WHERE entry_id = ? AND user_id = ?
-    """, (entry_id, DEMO_USER_ID)).fetchone()
+    """, (entry_id, get_current_user_id())).fetchone()
 
     connection.close()
 
@@ -221,7 +244,7 @@ def progress():
         FROM ReadingProgress
         WHERE user_id = ?
         ORDER BY progress_id DESC
-    """, (DEMO_USER_ID,)).fetchall()
+    """, (get_current_user_id(),)).fetchall()
 
     connection.close()
 
@@ -245,10 +268,10 @@ def mark_as_read():
                 AND LOWER(reference) = LOWER(?)
             )
         """, (
-            DEMO_USER_ID,
+            get_current_user_id(),
             reference,
             date.today().isoformat(),
-            DEMO_USER_ID,
+            get_current_user_id(),
             reference
         ))
 
@@ -264,12 +287,93 @@ def delete_progress(progress_id):
     connection.execute("""
         DELETE FROM ReadingProgress
         WHERE progress_id = ? AND user_id = ?
-    """, (progress_id, DEMO_USER_ID))
+    """, (progress_id, get_current_user_id()))
 
     connection.commit()
     connection.close()
 
     return redirect(url_for("progress"))
+
+
+@app.route("/signup", methods=["GET", "POST"])
+def signup():
+    error = None
+
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+
+        if not name or not email or not password:
+            error = "Please fill out all fields."
+
+        elif len(password) < 8:
+            error = "Your password must be at least 8 characters."
+
+        else:
+            connection = get_connection()
+
+            existing_user = connection.execute(
+                "SELECT user_id FROM Users WHERE email = ?",
+                (email,)
+            ).fetchone()
+
+            if existing_user:
+                error = "An account with this email already exists."
+            else:
+                password_hash = generate_password_hash(password)
+
+                connection.execute("""
+                    INSERT INTO Users (name, email, password_hash)
+                    VALUES (?, ?, ?)
+                """, (name, email, password_hash))
+
+                connection.commit()
+                connection.close()
+
+                return redirect(url_for("login"))
+
+            connection.close()
+
+    return render_template("signup.html", error=error)
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    error = None
+
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+
+        connection = get_connection()
+
+        user = connection.execute("""
+            SELECT user_id, name, password_hash
+            FROM Users
+            WHERE email = ?
+        """, (email,)).fetchone()
+
+        connection.close()
+
+        if user and user["password_hash"] and check_password_hash(
+            user["password_hash"], password
+        ):
+            session.clear()
+            session["user_id"] = user["user_id"]
+            session["name"] = user["name"]
+
+            return redirect(url_for("read"))
+
+        error = "Incorrect email or password."
+
+    return render_template("login.html", error=error)
+
+
+@app.route("/logout", methods=["POST"])
+def logout():
+    session.clear()
+    return redirect(url_for("home"))
 
 if __name__ == "__main__":
     app.run(debug=True)

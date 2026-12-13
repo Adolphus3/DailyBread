@@ -32,6 +32,7 @@
 
     <form method="POST"
           action="{{ url_for('delete_progress', progress_id=reading['progress_id']) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button type="submit" class="btn btn-danger btn-sm">
             Remove
         </button>

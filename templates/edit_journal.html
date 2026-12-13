@@ -11,6 +11,7 @@
 
 <div class="card p-4">
     <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
         <label for="reference" class="form-label">
             Bible Reference (Optional)
